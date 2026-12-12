@@ -274,7 +274,7 @@ function render(){
    cities:"The spectator thinks of a famous city. The question narrows it by continent."};
   h=`<div class="bar">${tools()}</div><div class="hero"><div class="mark big">${LOGO}</div><div class="pro">pro</div></div>`+
    `<p class="intro">They think of something from a list. You get one letter, ask one question, and read lines until you land on it.</p>`+
-   `<label class="sect" for="list">List</label><div class="selwrap"><select id="list"><option value="basic"${listId==="basic"?" selected":""}>Basic version · with photos</option>`+LIST_ALL.map(l=>`<option value="${l.id}"${l.id===listId?" selected":""}>${esc(l.name)}</option>`).join("")+`</select></div>`+
+   `<label class="sect" for="list">List</label><div class="selwrap"><select id="list"><option value="basic"${listId==="basic"?" selected":""}>Basic version · with photos</option>`+LIST_ALL.map(l=>`<option value="${l.id}"${l.id===listId?" selected":""}>${esc(l.name)} · ${l.items.length}</option>`).join("")+`</select></div>`+
    `<p class="howto">${esc(ABOUT[listId]||"")}</p>`+
    (listId==="basic"?"":`<hr class="sep">`+
    `<div class="sect">Letter position</div>`+
