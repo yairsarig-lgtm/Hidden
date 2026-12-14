@@ -235,6 +235,7 @@ const QSEARCH={
  professions:{_:" at work"},
  cities:{Washington:"Washington DC",_:" city"}};
 const LIST_ALL=[OBJ_LIST,...LISTS];
+document.head.insertAdjacentHTML("beforeend",`<style>.homelink{display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--fg);padding:6px 4px 6px 0;margin-left:2px}.homelink .chev{font-size:28px;line-height:22px;height:22px;color:var(--muted);font-weight:300;font-family:var(--sans)}.homelink .mark svg{height:22px}.homelink .protag{font-family:var(--sans);font-weight:300;letter-spacing:.18em;font-size:15px;line-height:1;color:var(--fg);align-self:flex-end;margin-bottom:1px}</style>`);
 const app=document.getElementById("app");
 let dark=false,listId="objects",pos=1;
 try{dark=localStorage.getItem("hpro-theme")==="dark";listId=localStorage.getItem("hpro-list")||"objects";pos=+localStorage.getItem("hpro-pos")||1}catch(e){}
@@ -284,7 +285,7 @@ function render(){
  }else if(state.screen==="letters"){
   const counts={};L.items.forEach(it=>{const c=letterOf(it[0]);counts[c]=(counts[c]||0)+1});
   const letters=Object.keys(counts).filter(c=>c!=="–").sort();
-  h=`<div class="bar"><button class="back" id="back">‹ Setup</button><span class="crumb">${esc(L.name)} · ${ORDS[pos-1]}</span>${tools()}</div>`+
+  h=`<div class="bar"><button class="back homelink" id="back" aria-label="Back to setup"><span class="chev">‹</span><span class="mark">${LOGO}</span><span class="protag">pro</span></button><span class="crumb">${esc(L.name)} · ${ORDS[pos-1]}</span>${tools()}</div>`+
    box(1,"Setup",L.setup)+box(2,"Ask",askLine())+
    `<div class="sect">${ORDS[pos-1]} letter</div><div class="grid">`+letters.map(c=>`<button class="key" data-letter="${c}">${c}<i>${counts[c]}</i></button>`).join("")+`</div>`+
    (counts["–"]?`<button class="key wide" data-letter="–">Too short<i>${counts["–"]}</i></button><p class="hint">For names with fewer than ${pos} letters</p>`:"");
