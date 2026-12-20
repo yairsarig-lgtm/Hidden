@@ -86,6 +86,27 @@ button{font:inherit;color:inherit}
 .mpfil button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #mptoast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:70;pointer-events:none}
 #mptoast.on{opacity:1;transform:translate(-50%,0)}
+.aded{position:fixed;inset:0;z-index:80;background:#0b0b0c;color:#f2f2f2;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}.aded[hidden]{display:none}
+.adtop{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 2px}.adtop h3{margin:0;font-size:16px;font-weight:600}
+.adt{background:none;border:0;color:#fff;font:inherit;font-size:15px;padding:8px;cursor:pointer}
+.admust{margin:0 16px 6px;text-align:center;font-size:12px;color:#a8a8ad}.admust em{font-style:normal;color:#fff;font-weight:600}
+.adstage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.adcv{position:absolute;inset:0;display:block}
+.adfr{position:absolute;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 3000px rgba(11,11,12,.62);border-radius:10px;pointer-events:none}
+.aded.pv .adfr{box-shadow:0 0 0 3000px #000;border-color:transparent}
+.adbadge{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(30,30,32,.85);font-size:12px;padding:4px 10px;border-radius:99px;pointer-events:none;white-space:nowrap}
+.adctl{display:grid;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#0b0b0c}
+.aded.pv .adctl{visibility:hidden}
+.adrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.adlab{font-size:14px}.adsub{font-size:12px;color:#a8a8ad}
+.adsw{width:46px;height:28px;border-radius:99px;background:#3a3a3e;border:0;position:relative;cursor:pointer;flex:none}
+.adsw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .18s}
+.adsw[aria-checked=true]{background:#fff}.adsw[aria-checked=true]::after{left:21px;background:#0b0b0c}
+.adzm{width:100%;accent-color:#fff}
+.adtools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.adtool{background:#1c1c1f;border:0;border-radius:12px;color:#f2f2f2;font:inherit;font-size:12px;padding:8px 2px;cursor:pointer;display:grid;justify-items:center;gap:3px}
+.adtool svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7}.adtool[aria-pressed=true]{background:#fff;color:#0b0b0c}
+.adact{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.adb1,.adb2{border:0;border-radius:14px;font:inherit;font-size:15px;padding:12px;cursor:pointer}.adb1{background:#1c1c1f;color:#f2f2f2}.adb2{background:#fff;color:#0b0b0c;font-weight:600}
 .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
 .tools .toggle{margin-left:0}
 .item b .num{display:inline-block;min-width:1.4em;margin:0;font-family:var(--sans);font-size:inherit;color:var(--muted);font-weight:400}
@@ -289,14 +310,74 @@ function photoUsage(){if(USAGE)return USAGE;const saved=state,y=window.scrollY,u
 const picker=document.createElement("div");picker.hidden=true;
 picker.innerHTML='<input type="file" accept="image/*" capture="environment" id="pickCam"><input type="file" accept="image/*" id="pickLib">';
 document.body.appendChild(picker);let pickFor=null;
-async function shrink(file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();
- const M=1600,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");
- c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
- return c.toDataURL("image/jpeg",.85)}finally{URL.revokeObjectURL(url)}}
-picker.addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";const n=pickFor;pickFor=null;if(!f||!n)return;
- try{const d=await shrink(f);await PhotoStore.put(n,d);PHOTO_FILES[n]=d;CUSTOM.add(n);toast("Photo replaced")}catch(err){toast("Couldn't save that photo. Try again.")}
- refreshPhotoUI()});
-function pick(n,cam){pickFor=n;document.getElementById(cam?"pickCam":"pickLib").click()}
+// --- photo adjust screen (same idea as VEIL's "Adjust photo"): frame with the exact ratio of Hidden's photos ---
+const OUT_W=1080,OUT_H=1920,FR=OUT_W/OUT_H;
+async function loadImage(file){const url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();
+ const M=2400,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");
+ c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c}
+const ed=document.createElement("div");ed.className="aded";ed.hidden=true;document.body.appendChild(ed);
+let E=null; // {n, cam, src(canvas), st:{auto,s,x,y,r}, F:{w,h}, pv}
+const ICO={fit:'<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><rect x="8" y="9" width="8" height="6"/></svg>',
+ fill:'<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M3 8h18v8H3z"/></svg>',
+ rot:'<svg viewBox="0 0 24 24"><rect x="4" y="10" width="10" height="10" rx="1.5"/><path d="M9 6.5h4a5 5 0 0 1 5 5V14"/><path d="M15.5 11.5 18 14l2.5-2.5"/><path d="M11 4.5 9 6.5l2 2"/></svg>',
+ rst:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>'};
+function openEditor(n,cam,src){E={n,cam,src,st:{auto:true,s:1,x:0,y:0,r:0},F:{w:0,h:0},pv:false};
+ ed.innerHTML=`<div class="adtop"><button class="adt" data-a="cancel">Cancel</button><h3>Adjust photo</h3><button class="adt" data-a="pv">Preview</button></div>`+
+  `<p class="admust">Must show: <em>${esc(mustShow(n))}</em></p>`+
+  `<div class="adstage"><canvas class="adcv"></canvas><div class="adfr"></div><div class="adbadge"></div></div>`+
+  `<div class="adctl"><div class="adrow"><div><div class="adlab">Auto fit</div><div class="adsub"></div></div><button class="adsw" data-a="auto" role="switch" aria-label="Auto fit"></button></div>`+
+  `<input class="adzm" type="range" min="0" max="1000" value="0" aria-label="Zoom">`+
+  `<div class="adtools"><button class="adtool" data-a="fit">${ICO.fit}Whole photo</button><button class="adtool" data-a="fill">${ICO.fill}Fill frame</button><button class="adtool" data-a="rot">${ICO.rot}Rotate</button><button class="adtool" data-a="rst">${ICO.rst}Reset</button></div>`+
+  `<div class="adact"><button class="adb1" data-a="again">${cam?"Retake":"Choose another"}</button><button class="adb2" data-a="use">Use photo</button></div></div>`;
+ ed.hidden=false;edLayout()}
+const edDims=()=>E.st.r%180?{w:E.src.height,h:E.src.width}:{w:E.src.width,h:E.src.height};
+const edCover=()=>{const d=edDims();return Math.max(E.F.w/d.w,E.F.h/d.h)},edFit=()=>{const d=edDims();return Math.min(E.F.w/d.w,E.F.h/d.h)};
+const edMin=()=>edFit()*.6,edMax=()=>edCover()*4;
+function edLayout(){if(!E)return;const stg=ed.querySelector(".adstage"),cv=ed.querySelector(".adcv"),fr=ed.querySelector(".adfr");
+ const W=stg.clientWidth,H=stg.clientHeight,pad=E.pv?0:18;let fw=W-pad*2,fh=fw/FR;if(fh>H-pad*2){fh=H-pad*2;fw=fh*FR}
+ const k=E.F.w?fw/E.F.w:1;E.st.x*=k;E.st.y*=k;if(!E.st.auto&&E.F.w)E.st.s*=k;E.F={w:fw,h:fh};
+ Object.assign(fr.style,{width:fw+"px",height:fh+"px",left:(W-fw)/2+"px",top:(H-fh)/2+"px"});
+ const dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px";
+ if(E.st.auto){E.st.s=edCover();E.st.x=E.st.y=0}else if(!E.st.s||E.st.s===1&&!E.inited){E.st.s=edFit()}E.inited=true;edDraw()}
+function paint(ctx,W,H,unit){const st=E.st,d=E.src;ctx.save();ctx.translate(W/2+st.x*unit,H/2+st.y*unit);ctx.rotate(st.r*Math.PI/180);
+ const sc=st.s*unit;ctx.scale(sc,sc);ctx.drawImage(d,-d.width/2,-d.height/2);ctx.restore()}
+function edDraw(){if(!E)return;const cv=ed.querySelector(".adcv"),ctx=cv.getContext("2d"),dpr=window.devicePixelRatio||1;
+ ctx.setTransform(dpr,0,0,dpr,0,0);const W=cv.width/dpr,H=cv.height/dpr;ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);paint(ctx,W,H,1);
+ const st=E.st,sw=ed.querySelector(".adsw");sw.setAttribute("aria-checked",st.auto);
+ ed.querySelector(".adsub").textContent=st.auto?"The photo fills the frame":"Exactly as you place it";
+ const lo=Math.log(edMin()),hi=Math.log(edMax());ed.querySelector(".adzm").value=Math.round((Math.log(st.s)-lo)/(hi-lo)*1000);
+ const c=Math.abs(st.s-edCover())<1e-3&&!st.x&&!st.y,f=Math.abs(st.s-edFit())<1e-3&&!st.x&&!st.y;
+ ed.querySelector('[data-a="fill"]').setAttribute("aria-pressed",c);ed.querySelector('[data-a="fit"]').setAttribute("aria-pressed",f);
+ ed.querySelector(".adbadge").textContent=E.pv?"How it will look":(st.auto?"Auto fit":"Manual");ed.querySelector('[data-a="pv"]').textContent=E.pv?"Edit":"Preview";
+ ed.classList.toggle("pv",E.pv)}
+function edRender(){const c=document.createElement("canvas");c.width=OUT_W;c.height=OUT_H;const ctx=c.getContext("2d");ctx.fillStyle="#000";ctx.fillRect(0,0,OUT_W,OUT_H);
+ const k=OUT_W/E.F.w;const st=E.st,d=E.src;ctx.save();ctx.translate(OUT_W/2+st.x*k,OUT_H/2+st.y*k);ctx.rotate(st.r*Math.PI/180);ctx.scale(st.s*k,st.s*k);ctx.drawImage(d,-d.width/2,-d.height/2);ctx.restore();
+ return c.toDataURL("image/jpeg",.88)}
+function closeEditor(){ed.hidden=true;ed.innerHTML="";E=null}
+ed.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b||!E)return;const a=b.dataset.a,st=E.st;
+ if(a==="cancel")return closeEditor();
+ if(a==="pv"){E.pv=!E.pv;return edLayout()}
+ if(a==="auto"){st.auto=!st.auto;if(st.auto){st.s=edCover();st.x=st.y=0}return edDraw()}
+ if(a==="fit"){st.auto=false;st.s=edFit();st.x=st.y=0;return edDraw()}
+ if(a==="fill"){st.auto=false;st.s=edCover();st.x=st.y=0;return edDraw()}
+ if(a==="rot"){st.r=(st.r+90)%360;st.s=st.auto?edCover():Math.max(st.s,edFit());return edDraw()}
+ if(a==="rst"){Object.assign(st,{auto:true,x:0,y:0,r:0});st.s=edCover();return edDraw()}
+ if(a==="again"){const n=E.n,cam=E.cam;closeEditor();return pick(n,cam)}
+ if(a==="use"){const n=E.n;let d;try{d=edRender()}catch(err){toast("Couldn't use that photo. Try another.");return}closeEditor();
+  try{await PhotoStore.put(n,d);PHOTO_FILES[n]=d;CUSTOM.add(n);toast("Photo replaced")}catch(err){toast("Couldn't save that photo. Try again.")}refreshPhotoUI()}});
+ed.addEventListener("input",e=>{if(!E||!e.target.classList.contains("adzm"))return;E.st.auto=false;const lo=Math.log(edMin()),hi=Math.log(edMax());E.st.s=Math.exp(lo+(hi-lo)*e.target.value/1000);edDraw()});
+{const pts=new Map();let last=null;const inStage=e=>e.target.closest&&e.target.closest(".adstage");
+ ed.addEventListener("pointerdown",e=>{if(!E||E.pv||!inStage(e))return;e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=null});
+ ed.addEventListener("pointermove",e=>{if(!E||!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),nx=e.clientX,ny=e.clientY;
+  if(pts.size===1){E.st.auto=false;E.st.x+=nx-p.x;E.st.y+=ny-p.y;pts.set(e.pointerId,{x:nx,y:ny})}
+  else{pts.set(e.pointerId,{x:nx,y:ny});const a=[...pts.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(last){E.st.auto=false;E.st.s=Math.min(edMax(),Math.max(edMin(),E.st.s*d/last))}last=d}edDraw()});
+ const up=e=>{pts.delete(e.pointerId);last=null};ed.addEventListener("pointerup",up);ed.addEventListener("pointercancel",up);
+ ed.addEventListener("wheel",e=>{if(!E||E.pv||!inStage(e))return;e.preventDefault();E.st.auto=false;E.st.s=Math.min(edMax(),Math.max(edMin(),E.st.s*Math.exp(-e.deltaY*.0015)));edDraw()},{passive:false})}
+window.addEventListener("resize",()=>{if(E)edLayout()});
+picker.addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";const n=pickFor,cam=pickCam;pickFor=null;if(!f||!n)return;
+ try{const src=await loadImage(f);openEditor(n,cam,src)}catch(err){toast("Couldn't open that photo. Try another.")}});
+let pickCam=false;
+function pick(n,cam){pickFor=n;pickCam=cam;document.getElementById(cam?"pickCam":"pickLib").click()}
 async function restore(n){try{await PhotoStore.del(n)}catch(e){}PHOTO_FILES[n]=ORIG_FILES[n];CUSTOM.delete(n);toast("Original photo is back");refreshPhotoUI()}
 function toast(t){let el=document.getElementById("mptoast");if(!el){el=document.createElement("div");el.id="mptoast";document.body.appendChild(el)}
  el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2200)}
@@ -341,7 +422,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
   if(b.dataset.orig){e.stopImmediatePropagation();return restore(+b.dataset.orig)}}
 },true);
 // Android back gesture / phone back while the sheet is open: close it first
-document.addEventListener("click",e=>{if(!sheet.hidden&&e.target&&e.target.id==="back"){e.stopImmediatePropagation();e.preventDefault();closeSheet()}},true);
+document.addEventListener("click",e=>{if(E&&e.target&&e.target.id==="back"){e.stopImmediatePropagation();e.preventDefault();return closeEditor()}if(!sheet.hidden&&e.target&&e.target.id==="back"){e.stopImmediatePropagation();e.preventDefault();closeSheet()}},true);
 render();
 
 </script>
