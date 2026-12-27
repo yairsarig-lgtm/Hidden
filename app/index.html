@@ -467,7 +467,7 @@ function openObjForm(k,idx){const cur=idx!=null?mineOf(k)[idx]:null;
  <label for="aoN">Object</label><input id="aoN" maxlength="40" autocomplete="off" autocapitalize="none" value="${cur?esc(cur.n):""}">
  <label for="aoL">Line (optional)</label><input id="aoL" maxlength="80" autocomplete="off" value="${cur?esc(cur.l||""):""}" placeholder="I'm sensing…">
  <div class="arow"><button data-ao="cancel">Cancel</button><button class="pri" data-ao="save">${cur?"Save":"Add"}</button></div></div>`;
- objOv.hidden=false;const n=objOv.querySelector("#aoN");setTimeout(()=>n.focus(),60);
+ objOv.hidden=false;const n=objOv.querySelector("#aoN");try{n.focus({preventScroll:true})}catch(_){n.focus()}
  objOv.querySelector('[data-ao="cancel"]').onclick=closeObj;
  const save=async()=>{const name=n.value.trim(),line=objOv.querySelector("#aoL").value.trim();if(!name){n.focus();return}
   const list=(MY_OBJ[k]=MY_OBJ[k]||[]);const it={n:name,l:line};if(cur)list[idx]=it;else list.push(it);
