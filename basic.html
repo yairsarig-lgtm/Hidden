@@ -87,6 +87,18 @@ button{font:inherit;color:inherit}
 .mpfil button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 #mptoast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:70;pointer-events:none}
 #mptoast.on{opacity:1;transform:translate(-50%,0)}
+.sectrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 -2px}.sectrow .sect{margin:0}
+.addsm{display:inline-flex;align-items:center;gap:5px;border:1.5px dashed var(--fg);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--fg);background:var(--bg);cursor:pointer;flex:none}.addsm span{font-size:15px;line-height:1}.addsm:active{background:var(--press)}
+.item.mine{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.item b span.yours{display:inline-block;width:auto;margin:0 0 0 8px;vertical-align:3px;font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);border:1px solid var(--fg);border-radius:999px;padding:1px 6px;line-height:1.4}
+.aov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:65}.aov[hidden]{display:none}
+.ash{background:var(--bg);color:var(--fg);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box}
+.ash h3{margin:0 0 4px;font-size:19px}.ash p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.ash label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px;text-transform:uppercase;letter-spacing:.06em}
+.ash input{width:100%;box-sizing:border-box;border:1px solid var(--fg);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg)}
+.ash .arow{display:flex;gap:10px;margin-top:18px}.ash .arow button,.ash .acol button{flex:1;border-radius:14px;padding:13px;font:inherit;font-size:16px;font-weight:600;border:1px solid var(--fg);background:var(--bg);color:var(--fg);cursor:pointer}
+.ash .pri{background:var(--fg)!important;color:var(--bg)!important}.ash .acol{display:flex;flex-direction:column;gap:10px;margin-top:6px}.ash .danger{color:#d12b2b!important;border-color:#d12b2b!important}
+
 .aded{position:fixed;inset:0;z-index:80;background:#0b0b0c;color:#f2f2f2;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}.aded[hidden]{display:none}
 .adtop{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 2px}.adtop h3{margin:0;font-size:16px;font-weight:600}
 .adt{background:none;border:0;color:#fff;font:inherit;font-size:15px;padding:8px;cursor:pointer}
@@ -166,6 +178,10 @@ const SETS=[
 ["receipt","rolling papers","rubber band"],["sunglasses","SIM card","USB drive"],["scrunchie","sticky note / notes","worry stone"],
 ["ticket","tissue / tissue packet / toilet paper","tampon"],["wallet","wet wipe","dice / die"],["watch","whistle","smartphone"],
 ["earplug","eraser","gum"],["hair clip","hearing aid","memory card"],["pick","pen cap","playing card"],["bottle cap","flashlight","safety pin"],["chapstick","cap (bottle or pen cap)","bottle cap","pen cap"],["cork","cell phone","playing card"],["bottle cap","battery","perfume sample"],["credit card","cell phone","cap (bottle or pen cap)"],["mirror","mint","match"],["necklace","nail clippers","needle"],["scrunchie","shoelace","string"],["matchbox","marble","toilet paper"],["playing card","photo","rope"],["cash","card","cork"],["earbuds","earplug","eraser"],["flashlight","fidget spinner","flower"],["glasses","guitar pick","gum"],["hair clip","hearing aid","hair tie"],["locket","lighter","Lego brick"],["memory card","mirror","mint"],["pill","perfume sample","prayer beads"],["iPhone","ID card","inhaler"],["ring","remote control","rope"],["safety pin","smartphone","SIM card"],["sunglasses","SIM card","smartphone"],["sticky note / notes","smartphone","sugar packet"],["tweezers","thumb drive","toothpick"],["wallet","wet wipe","worry stone"],["bottle cap","button","ball"],["band-aid","bill","ball"],["charger / cable","comb (pocket)","playing card","card"],["flash drive","fidget spinner","fridge magnet"],["hair pin","house key","keys","key","hairbrush (mini)"],["multi-tool","magnet","push pin","thumbtack"],["memory card","mirror","magnet"],["pin","paper clip","push pin"],["smartphone","phone","cell phone","iPhone","pen (mini)","pencil sharpener"],["smartphone","phone","cell phone","iPhone","pencil (mini)","cotton swab","Q-tip"],["safety pin","screw","scissors (mini)"],["sunglasses","SIM card","sharpener"],["sticky note / notes","sugar packet","sponge"],["smartphone","phone","cell phone","iPhone","salt shaker (mini)","tape"],["brush","hairbrush (mini)","band-aid","ball"],["tweezers","thumbtack","toothpick"],["thumb drive","tape","ticket","concert ticket"],["concert ticket","ticket","tissue / tissue packet / toilet paper","tampon"],["keys","key","keychain"],["bracelet","brush","hairbrush (mini)","ball"],["salt shaker (mini)","sharpener","pencil sharpener","stapler (mini)"],["safety pin","screw","scissors (mini)"],["floss pick / floss","toothpick","flashlight","flower"],["keys","key","keychain","keyboard key"],["pen cap","pick","pump","insulin pump"],["tracker","insulin pump","pump","toothpick","floss pick / floss"],["thumb drive","tape","timer / stopwatch"]];
+let MY_OBJ={};
+const mineOf=k=>MY_OBJ[k]||[];
+const addRow=(label,k)=>`<div class="sectrow"><span class="sect">${esc(label)}</span><button class="addsm" data-add="${esc(k)}"><span>+</span>Add</button></div>`;
+const mineItem=(x,k,idx,num)=>`<a class="item mine" href="${link(x.n)}" target="_blank" rel="noopener" data-mine="${esc(k)}" data-idx="${idx}"><b>${num?`<span class="num">${num}</span>`:""}${esc(x.n)}<span class="yours">Yours</span></b>${x.l?`<span>${esc(x.l)}</span>`:""}</a>`;
 const SPLIT={"C-plastic":{q:"I feel it has something to do with your face… your lips, your nose, your eyes.",groups:[
  {label:"If yes · face",set:27,swipe:78,items:[["chapstick","I'm drawn to your lips…"],["cap (bottle or pen cap)","I feel it closes something…"],["contact lens case","I'm drawn to your eyes…"],["comb (pocket)","I feel something that tidies…"]]},
  {label:"If no",set:79,swipe:101,items:[["car key","I'm seeing a journey…"],["charger / cable","I'm sensing energy… a connection."],["credit card","I sense value…"],["card","I feel it's one of many…"],["condom","I'm sensing something private…"],["chess piece","I'm seeing a game… a move ahead."]]}]},
@@ -223,7 +239,7 @@ function renderMain(){
   const MO=Object.keys(MATS);const main=OBJ.filter(o=>L0(o)===L&&(m==="all"||o[1]===m)&&!o[5]).sort((a,b)=>m==="all"&&ALL_ORDER[L]?ALL_ORDER[L].indexOf(a[0])-ALL_ORDER[L].indexOf(b[0]):m==="all"?(MO.indexOf(a[1])-MO.indexOf(b[1]))||((a[2]||0)-(b[2]||0)):(a[2]||0)-(b[2]||0));
   const also=OBJ.filter(o=>L0(o)===L&&(m==="all"?o[5]:((o[1]===m&&o[5])||(o[1]!==m&&(o[4]||[]).includes(m)))));
   const solo=main.length===1;
-  const key=L+"-"+m,sp=SPLIT[key];
+  const key=L+"-"+m,sp=SPLIT[key],mine=mineOf(key);
   const C0=COMBO_PHOTO[key]||[];const combo=C0.length&&C0.every(has)?C0:[...new Set([...(ALL_OLD[key]||[]).filter(has),...C0.filter(has)])].slice(0,Math.max(2,C0.length));
   let setNo=combo.length?combo[0]:(main.length?SET_OF[main[0][0]]:(also.length?(SET_OF[also[0][0]]||EXTRA_PHOTO[also[0][0]]):null));if(!has(setNo))setNo=null;
   const shown=sp?sp.groups.flatMap(g=>g.items.map(x=>x[0])):[];
@@ -237,14 +253,14 @@ function renderMain(){
   const body=sp?
    box(4,"Ask first",sp.q)+box(5,"Instant out",REVEAL)+
    `<div class="box alt"><p class="lab">Or · Mind reading</p><p class="note">Skip the photo and read the lines of their group in order, slowly. Stop where they react, then tap that object.</p></div>`+
-   sp.groups.map(g=>`<div class="sect">${esc(g.label)}</div>`+photoBtn([g.set,has(g.swipe)?g.swipe:alsoOf(key),...(g.extra||[]).filter(has)])+`<div class="list">`+g.items.map((x,i)=>item(x[0],x[1],i,g.items.length>1)).join("")+`</div>`).join("")
+   sp.groups.map((g,gi)=>{const gk=key+"#"+gi,my=mineOf(gk),tot=g.items.length+my.length;return addRow(g.label,gk)+photoBtn([g.set,has(g.swipe)?g.swipe:alsoOf(key),...(g.extra||[]).filter(has)])+`<div class="list">`+g.items.map((x,i)=>item(x[0],x[1],i,tot>1)).join("")+my.map((x,j)=>mineItem(x,gk,j,tot>1?g.items.length+j+1:0)).join("")+`</div>`}).join("")
    :(setNo?box(4,"Instant out",REVEAL)+photoBtn(combo.length?combo:[setNo,main.length?alsoOf(key):null]):"")+
    (main.length?`<div class="box alt"><p class="lab">${setNo?"Or · ":""}Mind reading</p><p class="note">${!setNo&&main.length===1?"No photo for this one. Just name it. Tap the object to reveal it on Google Images.":main.length>1?"Skip the photo and read the lines in order, slowly. Stop where they react, then tap that object.":"Skip the photo and name it. Tap the object to reveal it on Google Images."}</p></div>`:"")+
-   `<div class="list">`+main.map((o,i)=>`<a class="item${solo?" solo":""}" href="${link(o[0])}" target="_blank" rel="noopener"><b>${main.length>1?`<span class="num">${i+1}</span>`:""}${esc(o[0])}</b>${o[3]?`<span>${esc(o[3])}</span>`:""}</a>`).join("")+`</div>`;
+   addRow("Objects",key)+`<div class="list">`+main.map((o,i)=>`<a class="item${solo&&!mine.length?" solo":""}" href="${link(o[0])}" target="_blank" rel="noopener"><b>${main.length+mine.length>1?`<span class="num">${i+1}</span>`:""}${esc(o[0])}</b>${o[3]?`<span>${esc(o[3])}</span>`:""}</a>`).join("")+mine.map((x,j)=>mineItem(x,key,j,main.length+mine.length>1?main.length+j+1:0)).join("")+`</div>`;
   h=`<div class="bar"><button class="back" id="back">‹ ${!skipMat(L)?esc(L):"Letters"}</button><span class="crumb">${esc(L)}${m==="all"?(AUTO_ALL.has(L)?"":" · All"):" · "+MATS[m][0]}</span>${tools()}</div>`+body+
    (alsoF.length&&(main.length||sp)?`<div class="sect">Also possible</div>`+`<div class="list">`+alsoF.map(o=>`<a class="item more" href="${link(o[0])}" target="_blank" rel="noopener"><b>${esc(o[0])}</b>${o[3]?`<span>${esc(o[3])}</span>`:""}</a>`).join("")+`</div>`:"")+
    (alsoF.length&&!main.length&&!sp?`<div class="list">`+alsoF.map(o=>`<a class="item solo" href="${link(o[0])}" target="_blank" rel="noopener"><b>${esc(o[0])}</b>${o[3]?`<span>${esc(o[3])}</span>`:""}</a>`).join("")+`</div>`:"")+
-   (main.length===0&&!also.length&&!sp?`<p class="note">Nothing here. Go back and check the letter.</p>`:"")+
+   (main.length===0&&!also.length&&!sp&&!mine.length?`<p class="note">Nothing here. Go back and check the letter.</p>`:"")+
    `<div class="hint">Tap an object to open Google Images</div>`;
  }
  app.innerHTML=h;
@@ -298,7 +314,7 @@ const PhotoStore=(()=>{
  const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction("p",mode),s=t.objectStore("p");const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
  return{kind:"web",list:()=>tx("readonly",s=>s.getAllKeys()),get:n=>tx("readonly",s=>s.get(String(n))),put:(n,d)=>tx("readwrite",s=>s.put(d,String(n))),del:n=>tx("readwrite",s=>s.delete(String(n)))};
 })();
-async function loadMyPhotos(){try{const ids=await PhotoStore.list();for(const id of ids){const d=await PhotoStore.get(id);if(d){PHOTO_FILES[+id]=d;CUSTOM.add(+id)}}}catch(e){}
+async function loadMyPhotos(){try{const ids=await PhotoStore.list();for(const id of ids){if(+id>=9000)continue;const d=await PhotoStore.get(id);if(d){PHOTO_FILES[+id]=d;CUSTOM.add(+id)}}}catch(e){}
  if(state.page==="photos")render()}
 loadMyPhotos();
 const mustShow=n=>(SHOWN[n]||SETS[n-1]||[]).join(" · ");
@@ -428,6 +444,53 @@ app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
 // Android back gesture / phone back while the sheet is open: close it first
 document.addEventListener("click",e=>{if(E&&e.target&&e.target.id==="back"){e.stopImmediatePropagation();e.preventDefault();return closeEditor()}if(!sheet.hidden&&e.target&&e.target.id==="back"){e.stopImmediatePropagation();e.preventDefault();closeSheet()}},true);
 render();
+
+// --- My objects: the performer adds their own objects to one screen (one letter + material, or one group) ---
+// Stored on the device through the same store as My photos, under the reserved id 9001 (photos use 1-999).
+const OBJ_ID=9001;
+async function loadMyObjects(){let d=null;
+ try{d=await PhotoStore.get(OBJ_ID)}catch(e){}
+ if(!d){try{d=localStorage.getItem("hddn-my-objects")}catch(e){}}
+ try{MY_OBJ=d?JSON.parse(d)||{}:{}}catch(e){MY_OBJ={}}
+ if(state.letter&&state.mat)render()}
+async function saveMyObjects(){const d=JSON.stringify(MY_OBJ);
+ try{localStorage.setItem("hddn-my-objects",d)}catch(e){}
+ try{await PhotoStore.put(OBJ_ID,d)}catch(e){}}
+loadMyObjects();
+function screenLabel(k){const [lm,gi]=k.split("#"),[L,m]=lm.split("-");
+ let s=L+(m==="all"||!MATS[m]?"":" · "+MATS[m][0]);const sp=SPLIT[lm];
+ if(gi!=null&&sp&&sp.groups[+gi])s+=" · "+sp.groups[+gi].label.replace(/^If\s+/i,"");return s}
+const objOv=document.createElement("div");objOv.className="aov";objOv.hidden=true;document.body.appendChild(objOv);
+function closeObj(){objOv.hidden=true;objOv.innerHTML=""}
+objOv.addEventListener("click",e=>{if(e.target===objOv)closeObj()});
+function openObjForm(k,idx){const cur=idx!=null?mineOf(k)[idx]:null;
+ objOv.innerHTML=`<div class="ash" role="dialog"><h3>${cur?"Edit":"Add to"} ${esc(screenLabel(k))}</h3><p>Only for this screen. Saved on this phone.</p>
+ <label for="aoN">Object</label><input id="aoN" maxlength="40" autocomplete="off" autocapitalize="none" value="${cur?esc(cur.n):""}">
+ <label for="aoL">Line (optional)</label><input id="aoL" maxlength="80" autocomplete="off" value="${cur?esc(cur.l||""):""}" placeholder="I'm sensing…">
+ <div class="arow"><button data-ao="cancel">Cancel</button><button class="pri" data-ao="save">${cur?"Save":"Add"}</button></div></div>`;
+ objOv.hidden=false;const n=objOv.querySelector("#aoN");setTimeout(()=>n.focus(),60);
+ objOv.querySelector('[data-ao="cancel"]').onclick=closeObj;
+ const save=async()=>{const name=n.value.trim(),line=objOv.querySelector("#aoL").value.trim();if(!name){n.focus();return}
+  const list=(MY_OBJ[k]=MY_OBJ[k]||[]);const it={n:name,l:line};if(cur)list[idx]=it;else list.push(it);
+  closeObj();render();await saveMyObjects();toast(cur?"Saved":"Added")};
+ objOv.querySelector('[data-ao="save"]').onclick=save;
+ objOv.querySelectorAll("input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save()}}))}
+function openObjMenu(k,idx){const cur=mineOf(k)[idx];if(!cur)return;
+ objOv.innerHTML=`<div class="ash" role="dialog"><h3>${esc(cur.n)}</h3><p>${esc(screenLabel(k))} · Yours</p>
+ <div class="acol"><button data-ao="edit">Edit</button><button class="danger" data-ao="del">Delete</button><button data-ao="cancel">Cancel</button></div></div>`;
+ objOv.hidden=false;
+ objOv.querySelector('[data-ao="cancel"]').onclick=closeObj;
+ objOv.querySelector('[data-ao="edit"]').onclick=()=>openObjForm(k,idx);
+ objOv.querySelector('[data-ao="del"]').onclick=async()=>{const list=mineOf(k);list.splice(idx,1);if(!list.length)delete MY_OBJ[k];closeObj();render();await saveMyObjects();toast("Deleted")}}
+app.addEventListener("click",e=>{const b=e.target.closest("button[data-add]");if(b){e.stopPropagation();openObjForm(b.dataset.add)}},true);
+// long press on one of your objects: Edit / Delete (a normal tap still opens Google Images)
+let lpT=null,lpFired=false,lpX=0,lpY=0;
+app.addEventListener("pointerdown",e=>{const a=e.target.closest(".item.mine");if(!a)return;lpFired=false;lpX=e.clientX;lpY=e.clientY;
+ clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){};openObjMenu(a.dataset.mine,+a.dataset.idx)},550)});
+app.addEventListener("pointermove",e=>{if(lpT&&(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10)){clearTimeout(lpT);lpT=null}});
+["pointerup","pointercancel","pointerleave"].forEach(t=>app.addEventListener(t,()=>{clearTimeout(lpT);lpT=null}));
+app.addEventListener("click",e=>{if(lpFired&&e.target.closest(".item.mine")){e.preventDefault();e.stopPropagation();lpFired=false}},true);
+app.addEventListener("contextmenu",e=>{if(e.target.closest(".item.mine"))e.preventDefault()});
 
 </script>
 
